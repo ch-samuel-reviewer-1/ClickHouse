@@ -203,7 +203,7 @@ void DistributedPlanSpans::finish() noexcept
         return;
     finished = true;
 
-    if (!execution_span.isTraceEnabled())
+    if (!progress)
         return;
 
     /// A stage span still open here belongs to a stage that did not finish: the query failed or was
