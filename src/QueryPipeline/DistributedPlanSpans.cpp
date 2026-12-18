@@ -174,9 +174,12 @@ void DistributedPlanSpans::stageFinished(const String & stage_name)
     if (it == stage_spans.end())
         return;
 
+    const auto finish_time = progress->getFinishTime(stage_name);
+    if (!finish_time && !plan.stages.at(stage_name).tasks.empty())
+        return;
+
     /// A stage with no tasks has no end of its own: it ended when it was seen done.
-    const auto finish_time = progress->getFinishTime(stage_name).value_or(std::chrono::system_clock::now());
-    it->second->finish(OpenTelemetry::SpanStatus::OK, finish_time);
+    it->second->finish(OpenTelemetry::SpanStatus::OK, finish_time.value_or(std::chrono::system_clock::now()));
 }
 
 void DistributedPlanSpans::finishSucceededStages()
